@@ -849,6 +849,7 @@ OR
 
 ⮀⮀⮀ cap-client -v create --json-file cms.json -t cms-analysis --version 0.0.1
 
+```
 [DEBUG] Starting new HTTP connection (1): localhost
 [DEBUG] http://localhost:5000 "GET /me HTTP/1.1" 200 740
 [DEBUG] Starting new HTTP connection (1): localhost
@@ -864,6 +865,9 @@ Server replied with:
         "status": 405
     }
 }
+```
+
+
 ```
 Traceback (most recent call last):
   File "/Users/iliaskoutsakis/.virtualenvs/python36/src/invenio-deposit/invenio_deposit/api.py", line 77, in wrapper
