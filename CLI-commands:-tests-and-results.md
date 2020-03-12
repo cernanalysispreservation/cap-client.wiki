@@ -306,7 +306,7 @@ $ cap-client permissions add -p 06b80c0a3d234de4ad13f4b31b14ffd4 -u not-exist@te
 
 
 # ISSUES TO FIX:
-permissions
+permissions: the data sent are not in the format expected from CAP
 
 clone deposit
 
