@@ -814,6 +814,8 @@ OR
 
 ## metadata
 
+### simple fields (set/get/remove)
+
 ⮀⮀⮀ cap-client metadata set -p e877655845064d1e8be32a6766c788bc array_field val1
     
     {
@@ -858,6 +860,221 @@ OR
             "status": 404,
             "message": "PID does not exist."
         }
+    }
+
+### arrays    
+⮀⮀⮀ cap-client metadata append -p e877655845064d1e8be32a6766c788bc basic_info.ana_notes AN-1234/111
+    
+    {
+        "basic_info": {
+            "ana_notes": [
+                "AN-1234/123",
+                "AN-1234/122",
+                "AN-1234/111"
+            ]
+        },
+        "general_title": "test-cms"
+    }
+
+⮀⮀⮀ cap-client metadata append -p e877655845064d1e8be32a6766c788bc basic_info.ana_notes val1
+(validation works)
+    
+    [ERROR] Something went wrong when trying to connect to http://localhost:5000/deposits/e877655845064d1e8be32a6766c788bc
+    Server replied with:
+    {
+        "status": 400,
+        "data": {
+            "status": 400,
+            "message": "Validation error. Try again with valid data",
+            "errors": [
+                {
+                    "field": [
+                        "basic_info",
+                        "ana_notes",
+                        3
+                    ],
+                    "message": "'val1' does not match '^AN-[0-9]{4}/[0-9]{3}$'"
+                }
+            ]
+        }
+    }
+   
+
+⮀⮀⮀ cap-client -v metadata get -p e877655845064d1e8be32a6766c788bc basic_info.ana_notes.1
+    
+    [DEBUG] Starting new HTTP connection (1): localhost
+    [DEBUG] http://localhost:5000 "GET /deposits/e877655845064d1e8be32a6766c788bc HTTP/1.1" 200 291
+    [ERROR] Unexpected error.
+    [DEBUG] list indices must be integers or slices, not str
+
+
+⮀⮀⮀ cap-client -v metadata get -p wrong-pid basic_info.ana_notes.0
+
+    [DEBUG] Starting new HTTP connection (1): localhost
+    [DEBUG] http://localhost:5000 "GET /deposits/wrong-pid HTTP/1.1" 404 49
+    [ERROR] Something went wrong when trying to connect to http://localhost:5000/deposits/wrong-pid
+    Server replied with:
+    {
+        "status": 404,
+        "data": {
+            "status": 404,
+            "message": "PID does not exist."
+        }
+    }
+
+### nested
+
+⮀⮀⮀ cap-client metadata get -p e877655845064d1e8be32a6766c788bc basic_info.ana_notes
+    
+    [
+        "AN-1234/123",
+        "AN-1234/122",
+        "AN-1234/111"
+    ]
+    
+    
+⮀⮀⮀ cap-client -v metadata set -p e877655845064d1e8be32a6766c788bc basic_info.abstract "test abstract"
+
+    {
+        "basic_info": {
+            "abstract": "test abstract",
+            "ana_notes": [
+                "AN-1234/123",
+                "AN-1234/122",
+                "AN-1234/111"
+            ]
+        },
+        "general_title": "test-cms"
+    }
+
+
+⮀⮀⮀ cap-client -v metadata remove -p e877655845064d1e8be32a6766c788bc basic_info.abstract
+    
+    [DEBUG] Starting new HTTP connection (1): localhost
+    [DEBUG] http://localhost:5000 "PATCH /deposits/e877655845064d1e8be32a6766c788bc HTTP/1.1" 200 263
+    {
+        "basic_info": {
+            "ana_notes": [
+                "AN-1234/123",
+                "AN-1234/122",
+                "AN-1234/111"
+            ]
+        },
+        "general_title": "test-cms"
+    }
+
+⮀⮀⮀ cap-client -v metadata remove -p e877655845064d1e8be32a6766c788bc basic_info.ana_notes.0
+
+    {
+        "array_field": "a.v",
+        "basic_info": {
+            "ana_notes": [
+                "AN-1234/122",
+                "AN-1234/111"
+            ]
+        },
+        "general_title": "test-cms"
+    }
+
+### what is this
+
+we start with 2 items
+⮀⮀⮀ cap-client -v metadata get -p e877655845064d1e8be32a6766c788bc basic_info.ana_notes
+    
+    [DEBUG] Starting new HTTP connection (1): localhost
+    [DEBUG] http://localhost:5000 "GET /deposits/e877655845064d1e8be32a6766c788bc HTTP/1.1" 200 249
+    [
+        "AN-1111/001",
+        "AN-1111/002"
+    ]
+
+when we SET on 0 position, it appends on the front    
+⮀⮀⮀ cap-client -v metadata set -p e877655845064d1e8be32a6766c788bc basic_info.ana_notes.0 AN-1111/003
+    
+    [DEBUG] Starting new HTTP connection (1): localhost
+    [DEBUG] http://localhost:5000 "PATCH /deposits/e877655845064d1e8be32a6766c788bc HTTP/1.1" 200 263
+    {
+        "array_field": "a.v",
+        "basic_info": {
+            "ana_notes": [
+                "AN-1111/003",
+                "AN-1111/001",
+                "AN-1111/002"
+            ]
+        },
+        "general_title": "test-cms"
+    }
+
+
+when we SET on NON-EXISTING position, error (makes sense)
+⮀⮀⮀ cap-client -v metadata set -p e877655845064d1e8be32a6766c788bc basic_info.ana_notes.5 AN-1111/004
+    
+    [DEBUG] Starting new HTTP connection (1): localhost
+    [DEBUG] http://localhost:5000 "PATCH /deposits/e877655845064d1e8be32a6766c788bc HTTP/1.1" 400 51
+    [ERROR] Something went wrong when trying to connect to http://localhost:5000/deposits/e877655845064d1e8be32a6766c788bc
+    Server replied with:
+    {
+        "status": 400,
+        "data": {
+            "status": 400,
+            "message": "Could not patch JSON."
+        }
+    }
+
+when we SET it at the END of the array, it replaces the existing item, which then gets placed after the new one
+⮀⮀⮀ cap-client -v metadata set -p e877655845064d1e8be32a6766c788bc basic_info.ana_notes.2 AN-1111/004
+    
+    [DEBUG] Starting new HTTP connection (1): localhost
+    [DEBUG] http://localhost:5000 "PATCH /deposits/e877655845064d1e8be32a6766c788bc HTTP/1.1" 200 277
+    {
+        "array_field": "a.v",
+        "basic_info": {
+            "ana_notes": [
+                "AN-1111/003",
+                "AN-1111/001",
+                "AN-1111/004",
+                "AN-1111/002"
+            ]
+        },
+        "general_title": "test-cms"
+    }
+    
+    
+append works as expected
+⮀⮀⮀ cap-client -v metadata append -p e877655845064d1e8be32a6766c788bc basic_info.ana_notes AN-1111/005
+    
+    [DEBUG] Starting new HTTP connection (1): localhost
+    [DEBUG] http://localhost:5000 "PATCH /deposits/e877655845064d1e8be32a6766c788bc HTTP/1.1" 200 291
+    {
+        "array_field": "a.v",
+        "basic_info": {
+            "ana_notes": [
+                "AN-1111/003",
+                "AN-1111/001",
+                "AN-1111/004",
+                "AN-1111/002",
+                "AN-1111/005"
+            ]
+        },
+        "general_title": "test-cms"
+    }
+ 
+ remove also   
+ ⮀⮀⮀ cap-client -v metadata remove -p e877655845064d1e8be32a6766c788bc basic_info.ana_notes.0
+    
+    [DEBUG] Starting new HTTP connection (1): localhost
+    [DEBUG] http://localhost:5000 "PATCH /deposits/e877655845064d1e8be32a6766c788bc HTTP/1.1" 200 277
+    {
+        "array_field": "a.v",
+        "basic_info": {
+            "ana_notes": [
+                "AN-1111/001",
+                "AN-1111/004",
+                "AN-1111/002",
+                "AN-1111/005"
+            ]
+        },
+        "general_title": "test-cms"
     }
 
 ⮀⮀⮀ cap-client -v create --json-file cms.json -t cms-analysis --version 0.0.1
