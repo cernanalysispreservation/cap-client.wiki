@@ -316,6 +316,19 @@ I will be using cms@inveniosoftware.org as the main user
 ]
 
 
+⮀⮀⮀ cap-client get-shared -p CAP.ALICE.DX24.BXDD
+    
+    [ERROR] Something went wrong when trying to connect to http://localhost:5000/records/CAP.ALICE.DX24.BXDD
+    Server replied with:
+    {
+        "status": 403,
+        "data": {
+            "message": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server.",
+            "status": 403
+        }
+    }
+
+
 ## delete
 
 ⮀⮀⮀ cap-client -v delete -p wrong-pid
