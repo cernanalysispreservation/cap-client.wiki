@@ -864,7 +864,7 @@ Server replied with:
         "status": 405
     }
 }
-
+```
 Traceback (most recent call last):
   File "/Users/iliaskoutsakis/.virtualenvs/python36/src/invenio-deposit/invenio_deposit/api.py", line 77, in wrapper
     self_or_cls.indexer.index(result)
@@ -881,3 +881,4 @@ Traceback (most recent call last):
   File "/Users/iliaskoutsakis/.virtualenvs/python36/lib/python3.6/site-packages/elasticsearch/connection/base.py", line 125, in _raise_error
     raise HTTP_EXCEPTIONS.get(status_code, TransportError)(status_code, error_message, additional_info)
 elasticsearch.exceptions.RequestError: TransportError(400, 'illegal_argument_exception', 'Limit of total fields [1000] in index [deposits-records-cms-analysis-v0.0.1] has been exceeded')
+```
