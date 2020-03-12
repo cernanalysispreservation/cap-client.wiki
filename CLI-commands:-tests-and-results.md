@@ -846,3 +846,38 @@ OR
             "message": "PID does not exist."
         }
     }
+
+⮀⮀⮀ cap-client -v create --json-file cms.json -t cms-analysis --version 0.0.1
+
+[DEBUG] Starting new HTTP connection (1): localhost
+[DEBUG] http://localhost:5000 "GET /me HTTP/1.1" 200 740
+[DEBUG] Starting new HTTP connection (1): localhost
+[DEBUG] http://localhost:5000 "POST /deposits/ HTTP/1.1" 201 19749
+[DEBUG] Starting new HTTP connection (1): localhost
+[DEBUG] http://localhost:5000 "PUT /deposits/ HTTP/1.1" 405 86
+[ERROR] Something went wrong when trying to connect to http://localhost:5000/deposits/
+Server replied with:
+{
+    "status": 405,
+    "data": {
+        "message": "The method is not allowed for the requested URL.",
+        "status": 405
+    }
+}
+
+Traceback (most recent call last):
+  File "/Users/iliaskoutsakis/.virtualenvs/python36/src/invenio-deposit/invenio_deposit/api.py", line 77, in wrapper
+    self_or_cls.indexer.index(result)
+  File "/Users/iliaskoutsakis/.virtualenvs/python36/lib/python3.6/site-packages/invenio_indexer/api.py", line 125, in index
+    body=self._prepare_record(record, index, doc_type),
+  File "/Users/iliaskoutsakis/.virtualenvs/python36/lib/python3.6/site-packages/elasticsearch/client/utils.py", line 73, in _wrapped
+    return func(*args, params=params, **kwargs)
+  File "/Users/iliaskoutsakis/.virtualenvs/python36/lib/python3.6/site-packages/elasticsearch/client/__init__.py", line 300, in index
+    _make_path(index, doc_type, id), params=params, body=body)
+  File "/Users/iliaskoutsakis/.virtualenvs/python36/lib/python3.6/site-packages/elasticsearch/transport.py", line 312, in perform_request
+    status, headers, data = connection.perform_request(method, url, params, body, ignore=ignore, timeout=timeout)
+  File "/Users/iliaskoutsakis/.virtualenvs/python36/lib/python3.6/site-packages/elasticsearch/connection/http_requests.py", line 90, in perform_request
+    self._raise_error(response.status_code, raw_data)
+  File "/Users/iliaskoutsakis/.virtualenvs/python36/lib/python3.6/site-packages/elasticsearch/connection/base.py", line 125, in _raise_error
+    raise HTTP_EXCEPTIONS.get(status_code, TransportError)(status_code, error_message, additional_info)
+elasticsearch.exceptions.RequestError: TransportError(400, 'illegal_argument_exception', 'Limit of total fields [1000] in index [deposits-records-cms-analysis-v0.0.1] has been exceeded')
