@@ -415,6 +415,20 @@ I will be using cms@inveniosoftware.org as the main user
             "status": 403
         }
     }
+⮀⮀⮀ cap-client -v publish -p c2fc8391356e40f28132c560dfbf31fe (already published)
+```
+[DEBUG] Starting new HTTP connection (1): localhost
+[DEBUG] http://localhost:5000 "POST /deposits/c2fc8391356e40f28132c560dfbf31fe/actions/publish HTTP/1.1" 403 52
+[ERROR] Something went wrong when trying to connect to http://localhost:5000/deposits/c2fc8391356e40f28132c560dfbf31fe/actions/publish
+Server replied with:
+{
+    "status": 403,
+    "data": {
+        "message": "Invalid action",
+        "status": 403
+    }
+}
+```
 
 
 ⮀⮀⮀ cap-client -v publish -p 883f0e559a3245199211c78932f42dbf
